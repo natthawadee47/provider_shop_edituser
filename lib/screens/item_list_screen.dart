@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/item_provider.dart';
+import '../providers/user_profile_provider.dart';
+import 'edit_item_screen.dart';
+import 'edit_user_screen.dart';
+
+class ItemListScreen extends StatelessWidget {
+  static const routeName = '/';
+  const ItemListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Consumer<UserProfileProvider>(
+          builder: (context, userProfileProvider, child) {
+            return Text('รายการสินค้า (ผู้ใช้: ${userProfileProvider.username})');
+          },
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            tooltip: 'แก้ไขชื่อผู้ใช้',
+            onPressed: () {
+              Navigator.of(context).pushNamed(EditUserScreen.routeName);
+            },
+          ),
+        ],
+      ),
+      body: Consumer<ItemProvider>(
+        builder: (context, itemProvider, child) {
+          return ListView.builder(
+            itemCount: itemProvider.items.length,
+            itemBuilder: (context, index) {
+              final item = itemProvider.items[index];
+              return ListTile(
+                title: Text(item.name),
+                subtitle: Text(item.description),
+                trailing: Text('${item.price.toStringAsFixed(2)} บาท'),
+                onTap: () {
+                  Navigator.of(context).pushNamed(
+                    EditItemScreen.routeName,
+                    arguments: item.id,
+                  );
+                },
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
